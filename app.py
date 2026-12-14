@@ -86,46 +86,6 @@ hr {
     border-color: #344967;
 }
 
-/* Sidebar Dropdown */
-[data-testid="stSidebar"] div[data-baseweb="select"] > div {
-    background-color: #172B46 !important;
-    border: 1px solid #3B5273 !important;
-    border-radius: 10px !important;
-}
-
-/* Selected Dropdown Text */
-[data-testid="stSidebar"] div[data-baseweb="select"] * {
-    color: #FFFFFF !important;
-}
-
-/* Dropdown Menu Background */
-[data-baseweb="popover"] {
-    background-color: #172B46 !important;
-}
-
-[data-baseweb="menu"] {
-    background-color: #172B46 !important;
-}
-
-/* Dropdown Options */
-[role="option"] {
-    background-color: #172B46 !important;
-    color: #FFFFFF !important;
-}
-
-/* Hover Effect */
-[role="option"]:hover {
-    background-color: #263F60 !important;
-    color: #60A5FA !important;
-}
-
-/* Selected Option */
-[aria-selected="true"] {
-    background-color: #2563EB !important;
-    color: #FFFFFF !important;
-}
-
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -229,15 +189,18 @@ st.sidebar.markdown(
 
 st.sidebar.divider()
 
-page = st.sidebar.menu_button(
+
+page = st.sidebar.selectbox(
     "MAIN MENU",
     [
         "Dashboard",
         "Prediction",
         "Prediction History",
         "Model Insights"
-    ]
+    ],
+    index=0
 )
+
 
 st.sidebar.divider()
 
@@ -266,6 +229,9 @@ if page == "Dashboard":
         "📊 Insurance Analytics Dashboard",
         "Monitor customer demographics and insurance cost patterns."
     )
+    dashboard_data = data[
+    pd.to_numeric(data["age"], errors="coerce").between(20,100)
+    ].copy()
 
     # FILTERS
 
@@ -299,8 +265,8 @@ if page == "Dashboard":
 
     with f3:
 
-        min_age = int(data["age"].min())
-        max_age = int(data["age"].max())
+        min_age = int(dashboard_data["age"].min())
+        max_age = int(dashboard_data["age"].max())
 
         age_range = st.slider(
             "Age Range",
@@ -311,14 +277,14 @@ if page == "Dashboard":
 
     # FILTER DATA
 
-    filtered_data = data[
-        (data["region"].isin(selected_region)) &
-        (data["smoker"].isin(selected_smoker)) &
-        (data["age"].between(
-            age_range[0],
-            age_range[1]
-        ))
-    ]
+    filtered_data = dashboard_data[
+      (dashboard_data["region"].isin(selected_region)) &
+      (dashboard_data["smoker"].isin(selected_smoker)) &
+      (dashboard_data["age"].between(
+        age_range[0],
+        age_range[1]
+    ))
+]
 
     st.divider()
 
